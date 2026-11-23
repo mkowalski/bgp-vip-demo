@@ -1,6 +1,6 @@
 # Run Ledger — all install attempts
 
-Chronological debugging record. Each run: what happened, root cause, fix
+For open work see [Next steps](NEXT-STEPS.md). The dated entries record each run, its result, root cause and fix
 (commit). Full evidence in the session; distilled here for handoff.
 
 | Run | Outcome | Root cause(s) found | Fix |
@@ -67,7 +67,7 @@ WORKER_VCPU=8 WORKER_MEMORY=16384 WORKER_DISK=60). Enabling code changes:
   cycle, alternating the inert realm attribute 1↔2 so each re-assertion is a
   real kernel change (kernel emits NO netlink event for a no-op replace).
 
-## HANDOFF STATE (written 2026-10-12, board refreshed 2026-11-09 evening, for the next agent)
+## Historical handoff (written 2026-10-12, board refreshed 2026-11-09 evening, for the next agent)
 
 **2026-10-30: this host (metal-u15) is decommissioned on 2026-10-31.** The
 live cluster, `/root/dev-scripts`, `/tmp/opencode` tooling and everything
@@ -76,7 +76,7 @@ survives. Every project branch, including the superseded August
 `bgpvipconfig-crd` prototypes and ovn-k `pr7099-convergence`, was pushed to
 the forks on 10-30 (see `/root/OPNET-595-BGP/HANDOFF.md` for the machine-side
 inventory if that file travelled with you). Start from this section and
-`NEXT-STEPS.md` Phase 3 step 0.
+`PRODUCTIZATION-HISTORY.md` Phase 3 step 0.
 
 Read this section first; the runs below are the evidence trail. Rules that
 applied to the previous agent and still apply: **never post on a PR or reply
@@ -96,20 +96,21 @@ urllib re-issues it as GET → 405; story creation = `issuetype: Story`,
 `gh` token cannot list signing keys; the Jira account cannot add attachments
 on OCPBUGS. The `task` subagent tool is denied by user rules — work inline.
 
-### Where things stand (PR board — refreshed 2026-11-11)
+### November 23, 2026 — nightly 5.1
 
-**Tech Preview graduation started 11-09.** Requests to chai-bot go through
-the Slack DM thread; nothing is posted on GitHub without Mat's go-ahead.
-
-| Item | State | Next |
+| Run | Regular / disruptive suites | Interpretation |
 |---|---|---|
-| **openshift/api#3165** OPNET-595 — `BGPBasedVIPManagement` → TechPreviewNoUpgrade (chai-bot) | head `28708b8`: `44b2281` one-line `features.go` + generated files (TechPreview `infrastructures`/`controllerconfigs` CRDs split into Hypershift + SelfManagedHA; `bgpvipconfigs` annotation gains TechPreviewNoUpgrade); `28708b8` test-only fix in `config/v1/types_infrastructure_test.go`. All checks pass incl. unit, verify, hypershift-integration — except **`verify-crd-schema`**: 8 errors, all the pre-existing IBM Cloud `serviceEndpoints[].url` CEL cost in the 4 split files (our `vipManagement` rule costs 4). Mat: "not us" | approver `/override ci/prow/verify-crd-schema`; lgtm + approve (JoelSpeed) |
-| **dev-scripts#1989** — accept `FEATURE_SET=TechPreviewNoUpgrade` (chai-bot) | **MERGED 11-09 16:26** (`8566e6b`); only `validation.sh` + `config_example.sh`; lgtm + approved + ok-to-test; images, shellcheck, 5 agent jobs green; `e2e-agent-5control-ipv4` red on a kube-apiserver rollout timeout in a non-BGP run (unrelated); metal-ipi jobs pending | tide; maybe `/retest` the 5control job |
-| **OPNET-823** — peer password exposure (CodeRabbit on #3165) | Bug filed 11-09 (child of OPNET-595, BM Networking, Mat). MCO part requested from chai-bot (Slack ts `1794234814.927539`): no password in ControllerConfig, `frr-peers.json` unchanged, draft PR; suggested pull-secret-style resolution in the template/bootstrap controllers, with a MachineConfig-readers check first. **CNO not to be modified yet** | review chai-bot's draft MCO PR |
-| **Origin e2e tests** (`[OCPFeatureGate:BGPBasedVIPManagement]`) | **openshift/origin#31893 opened 11-11**: 8 tests in `openshift/bgp-vip` (6) + `openshift/bgp-vip/disruptive` (2), plan `docs/superpowers/plans/2026-11-10-bgp-vip-origin-tests.md`. Validated live on metal-u15 (v4v6, 3+2, DevPreview, `5.1.0-0.nightly-multi-2026-11-09-143447`): 6/6 + 2/2 pass; failover withdrawal 6s, 0 failed API probes after the cut; ingress move 0/76 failed probes per VIP; day-2 timers need the `clear bgp *` reset (frr-k8s reload does not renegotiate) | review on #31893; release-lane branch (no PR until Mat says so) |
-| Lanes → TechPreviewNoUpgrade | waiting for #3165 in a nightly | switch `FEATURE_SET`; bump api in installer/MCO/CNO |
+| [IPv4, 02:00 UTC](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-techpreview/2124684700562755584) | 6/6 and 2/2 passed, no skips | Both suites executed, including router movement. |
+| [Dual-stack, 03:00 UTC](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-dualstack-techpreview/2124699753370357760) | 5/6 and 2/2 passed, no skips | The hypervisor observation timed out in the 30-second window for proving both families reached the same router. The test stopped **before deletion**; cleanup recorded 41 requests per family, zero failures. |
 
-### Board 2026-11-09 08:45 UTC (consumer wave; still accurate for those items)
+These are two individual runs, not a reliability estimate. In particular,
+the dual-stack result does not measure availability through withdrawal.
+The original November 11 live lab pass predates the stronger attribution
+assertion in [origin#31915](https://github.com/openshift/origin/pull/31915).
+
+For today's PR states see the [current tracker](NEXT-STEPS.md).
+
+### Board 2026-11-09 08:45 UTC (historical consumer-wave snapshot)
 
 **The TP consumer wave is complete (11-06) and in Accepted nightlies since 11-07.**
 Order that kept every install green:
@@ -243,7 +244,7 @@ the division of remaining work agreed with Mat:
 - Follow-up idea NOT done (noted on the bug): surface residual ambiguity as
   `Accepted=False` per the CRD text; needs a node→cluster-manager signal.
 
-### Live cluster (metal-u15, `/root/dev-scripts`, kubeconfig `/root/dev-scripts/ocp/ostest/auth/kubeconfig`) — host decommissioned 2026-10-31, **back 2026-11-10** with a fresh v4v6 BGP VIP cluster (DevPreview, dev-scripts `8566e6b`)
+### Historical cluster snapshot (metal-u15, `/root/dev-scripts`, kubeconfig `/root/dev-scripts/ocp/ostest/auth/kubeconfig`) — host decommissioned 2026-10-31, **back 2026-11-10** with a fresh v4v6 BGP VIP cluster (DevPreview, dev-scripts `8566e6b`)
 
 Kept for the record of what was validated on it; nothing below exists after
 the host is decommissioned. To get a cluster again: dev-scripts with
@@ -313,7 +314,7 @@ expires ~24 h after Mat's `oc registry login` — expect it to be dead.
 | — | OTE suite leaves its shared VTEP; a second VTEP on the same CIDR is `CIDROverlap` | our step runs before OTE in the lane; locally delete the leftover first |
 | — | verify step read `k8s.ovn.org/node-vteps`; real key is `k8s.ovn.org/vteps` | fixed in #86746 |
 
-Other repos' dev branches and the historical demo set: see `docs/NEXT-STEPS.md`
+Other repos' dev branches and the historical demo set: see `docs/PRODUCTIZATION-HISTORY.md`
 (tracker table at the bottom) and `docs/RUNBOOK.md` (deploy cycle, 5.1 deltas).
 
 ## run 5.1-evpn (2026-10-08/09): fresh 5.1 deploy, LGW, OVN-BGP, EVPN (OPNET-815)

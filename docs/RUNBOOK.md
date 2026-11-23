@@ -1,6 +1,6 @@
 # Runbook — building, deploying, verifying the BGP VIP demo
 
-Everything operational. Assumes the branches from README.md are checked out
+For the current CI target names and schedules see the [CI matrix](../README.md#ci). The custom image builds and install recipes below reproduce the dated lab runs; use a payload containing the merged changes for current verification. The lab recipes assume the [historical demo branches](PRODUCTIZATION-HISTORY.md#demo-branch-lookup-november-11-snapshot) are checked out
 locally under `~/git/github.com/` and the demo hypervisor is `root@metal-u15`.
 
 ## 1. Credentials / auth files
@@ -147,7 +147,7 @@ Install takes 60–75 min. First host provisioning: `make requirements configure
   `SHARED_DIR` (file `server-ip` = 192.168.111.1) + `CLUSTER_PROFILE_DIR`
   (`packet-ssh-key` authorized for root@localhost).
 
-### 5.1-stock cycle (run 5.1-stock, 2026-10-16 — the cluster running now)
+### 5.1-stock cycle (run 5.1-stock, 2026-10-16 — historical stock-nightly install)
 
 - **Stock payload, no custom images**: `config_root.sh` points
   `OPENSHIFT_RELEASE_IMAGE` at
@@ -168,7 +168,7 @@ Install takes 60–75 min. First host provisioning: `make requirements configure
   replay now creates `lb-echo` in `bgp-vip-e2e` (release#87522), the
   cluster still has the earlier copy in `default` (`192.168.111.70`).
 
-## Current image-tag state (2026-07-14; provenance updated 2026-08-05)
+## Historical image-tag state (2026-07-14; provenance updated 2026-08-05)
 
 `quay.io/mkowalski/metallb-frr:bgp-demo` = 10.4.3 + SELECTED-flag patch ONLY
 (the table-scope fix from FRRouting/frr#22654 is NOT deployed; the bug is
@@ -217,6 +217,7 @@ ip route get 192.168.111.5                             # via <node> = L3 path, n
 
 # Cluster (KUBECONFIG=~/dev-scripts/ocp/ostest/auth/kubeconfig)
 oc get infrastructure cluster -o jsonpath='{.status.platformStatus.baremetal.vipManagement}'  # BGP
+oc get bgpvipconfig cluster                            # check Rendered / SessionsConfigured and observedGeneration
 oc get frrconfiguration -n openshift-frr-k8s           # bgp-vip (cluster-wide; was bgp-vip-master pre-run15)
 oc get bgpsessionstates -n openshift-frr-k8s           # Established per master
 oc get frrnodestates                                   # one per master
@@ -226,10 +227,10 @@ oc get pods -n openshift-kni-infra | grep kube-vip      # kube-vip mirror pods �
                                                         # created): ssh core@<master> sudo crictl ps --name kube-vip
 
 # Node-level (ssh core@<master>)
-ip route show table 198                                # VIP on the kube-vip leader, proto 248
+ip route show table 198                                # locally health-gated VIP routes, proto 248
 sudo crictl exec $(sudo crictl ps --name '^frr$' -q) vtysh -c "show ip bgp"           # '?' = gated redistribute
 sudo crictl exec ... vtysh -c "show ip bgp neighbors 192.168.111.1 advertised-routes"
-curl -s -o /dev/null -w %{http_code} http://localhost:1936/healthz   # router health (ingress gate)
+curl -s -o /dev/null -w %{http_code} http://localhost:1936/healthz/ready   # ingress readiness gate (MCO#6763)
 
 # End-user path
 curl -k https://console-openshift-console.apps.ostest.test.metalkube.org   # 200 via BGP-routed .4
@@ -250,8 +251,7 @@ done
 
 Healthy end state: origin `?` paths (redistribute = health-gated); ingress VIP
 advertised ONLY from router-bearing nodes (with workers present: the router
-WORKERS only); karpenter CO unavailable is a known
-base-nightly baremetal bug ("unsupported platform"), not BGP-related.
+workers only in that demo topology). Earlier base nightlies also had an unrelated karpenter CO failure; check the actual payload and operator conditions before attributing a current failure.
 
 ## 6. Debugging toolbox (what actually worked)
 

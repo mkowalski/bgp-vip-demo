@@ -1,12 +1,8 @@
-# Patch Series — remaining unmerged code changes, per repository
+# Patch series and upstream status
 
-`git format-patch` series for the BGP VIP management work (enhancement
-openshift/enhancements#1982, OPNET-595) that is **not yet merged** upstream
-or in openshift. Rationale for every commit:
-[../docs/PATCHES.md](../docs/PATCHES.md).
-
-Canonical carriers are the **open PRs** (tracker: docs/NEXT-STEPS.md);
-these series are the historical/demo form.
+The CNO patches reproduce the historical demo; the corresponding changes
+are merged. The separate OVN-K VTEP patch is still under review. See
+[the original rationale](../docs/PATCHES.md) and [current tracker](../docs/NEXT-STEPS.md).
 
 Removed as merged (2026-08) — recover with
 `git log --diff-filter=D -- patches/`:
@@ -30,9 +26,10 @@ Removed as merged (2026-08) — recover with
 
 ## Bases
 
-| Directory | Repository | Apply onto (base SHA) | Open PR |
+| Directory | Repository | Apply onto (base SHA) | Upstream status |
 |---|---|---|---|
-| `cluster-network-operator/` | github.com/openshift/cluster-network-operator | `6dc18040e` (master, 2026-06) | openshift/cluster-network-operator#3047 + #3046 (OPNET-783) |
+| `cluster-network-operator/` | github.com/openshift/cluster-network-operator | `6dc18040e` (master, 2026-06) | [CNO #3047](https://github.com/openshift/cluster-network-operator/pull/3047) and [#3046](https://github.com/openshift/cluster-network-operator/pull/3046), merged |
+| `ovn-kubernetes/` | github.com/ovn-kubernetes/ovn-kubernetes | `f35bcb60d` (upstream master, 2026-10-09) | OCPBUGS-130338 fix — single squashed commit: prefer node-primary-ifaddr as unmanaged VTEP IP + re-pick; also cherry-picks clean onto openshift/ovn-kubernetes main `117e2a41c`; [upstream #7099](https://github.com/ovn-kubernetes/ovn-kubernetes/pull/7099) is draft |
 
 ```bash
 cd <repo> && git checkout -b bgp-vip <base-sha> && git am -3 <this-repo>/patches/<dir>/*.patch
@@ -51,8 +48,6 @@ were removed, and bases have drifted since the demo.
    more `-3` fuzz).
 2. **History is the debugging story, not a PR series.** MCO includes
    "hardcode kube-vip image" later reverted by the image-resolution commit;
-   CNO's commits iterate the advertisement design. The open PRs carry the
+   CNO's commits iterate the advertisement design. The upstream PRs carry the
    squashed/clean form.
-3. Sequencing for real merges: docs/PATCHES.md "Production sequencing".
-
-| `ovn-kubernetes/` | github.com/ovn-kubernetes/ovn-kubernetes | `f35bcb60d` (upstream master, 2026-10-09) | OCPBUGS-130338 fix — single squashed commit: prefer node-primary-ifaddr as unmanaged VTEP IP + re-pick; also cherry-picks clean onto openshift/ovn-kubernetes main `117e2a41c`; upstream PR pending |
+3. Use the historical bases only to reproduce a demo. Do not reapply the merged CNO series to current main.

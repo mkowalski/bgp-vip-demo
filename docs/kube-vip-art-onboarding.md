@@ -1,12 +1,14 @@
 # ART onboarding — ose-kube-vip payload member (OPNET-779)
 
-Status:
+**Outcome:** `kube-vip` was onboarded. [Release #81957](https://github.com/openshift/release/pull/81957) and [ocp-build-data #11838](https://github.com/openshift-eng/ocp-build-data/pull/11838) merged. The checklist below records the original request.
+
+Historical context:
 - ART Jira FILED: ART-21663.
-- CI promotion PR OPEN: openshift/release#81957 (images stanza + promotion
+- CI promotion PR: openshift/release#81957 (images stanza + promotion
   to ocp/5.0 on main + release-5.0 config with disabled promotion; root
   cause of the missing release-5.0 branch was the test-only onboarding —
   no promotion means repo-brancher and private-org sync ignore the repo).
-- ocp-build-data PR OPEN: openshift-eng/ocp-build-data#11838
+- ocp-build-data PR: openshift-eng/ocp-build-data#11838
   (base openshift-5.0, commit bfffc96a, titled ART-21663).
 
 ## ART Jira draft (project ART, "New Content Request")

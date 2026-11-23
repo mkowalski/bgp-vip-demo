@@ -21,11 +21,11 @@
 
   <line x1="230" y1="105" x2="285" y2="105" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
 
-  <!-- configmap -->
+  <!-- cluster configuration -->
   <rect x="550" y="70" width="180" height="70" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
-  <text x="640" y="97" text-anchor="middle" font-size="13" font-weight="600" fill="#3730a3">bgp-vip-config</text>
-  <text x="640" y="116" text-anchor="middle" font-size="11" fill="#3730a3">ConfigMap</text>
-  <text x="640" y="130" text-anchor="middle" font-size="11" fill="#3730a3">openshift-network-operator</text>
+  <text x="640" y="97" text-anchor="middle" font-size="13" font-weight="600" fill="#3730a3">BGPVIPConfig cluster</text>
+  <text x="640" y="116" text-anchor="middle" font-size="11" fill="#3730a3">cluster-scoped CR</text>
+  <text x="640" y="130" text-anchor="middle" font-size="11" fill="#3730a3">peer Secrets: openshift-config</text>
 
   <line x1="490" y1="105" x2="545" y2="105" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
   <text x="517" y="97" text-anchor="middle" font-size="10" fill="#64748b">renders</text>
@@ -33,8 +33,8 @@
   <!-- MCO -->
   <rect x="550" y="180" width="180" height="70" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
   <text x="640" y="207" text-anchor="middle" font-size="13" font-weight="600" fill="#92400e">MCO</text>
-  <text x="640" y="226" text-anchor="middle" font-size="11" fill="#92400e">bootstrap file dependency</text>
-  <text x="640" y="240" text-anchor="middle" font-size="11" fill="#92400e">day-2 ConfigMap lister sync</text>
+  <text x="640" y="226" text-anchor="middle" font-size="11" fill="#92400e">bootstrap CR and Secret manifests</text>
+  <text x="640" y="240" text-anchor="middle" font-size="11" fill="#92400e">day-2 CR and Secret watches</text>
 
   <line x1="640" y1="140" x2="640" y2="175" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
   <text x="655" y="162" font-size="10" fill="#64748b">consumes</text>
@@ -72,7 +72,7 @@
   <text x="375" y="276" text-anchor="middle" font-size="11" fill="#64748b">vipManagement=BGP</text>
 
   <line x1="30" y1="434" x2="910" y2="434" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="470" y="447" text-anchor="middle" font-size="9.5" fill="#475569">Status 2026-10-22: the merged Dev Preview flow (installer#10718, runtimecfg#395, MCO#6326, CNO#3047) — proven from a stock 5.1 nightly and by the first green CI lane run.</text>
-  <text x="470" y="460" text-anchor="middle" font-size="9.5" fill="#475569">Tech Preview swaps the ConfigMap for the BGPVIPConfig CR: api#2972 merged, installer#10931 aligned the install-config fields; CR generation and the MCO/CNO consumers</text>
-  <text x="470" y="473" text-anchor="middle" font-size="9.5" fill="#475569">follow (OPNET-811/812). MCO#6673 (merged 10-23) moves the kube-vip static pods into openshift-kni-infra (their namespace was never created) and drops all limits.</text>
+  <text x="470" y="447" text-anchor="middle" font-size="9.5" fill="#475569">November 23, 2026: the installer produces the CR and peer Secrets; installer#11073 removed the ConfigMap.</text>
+  <text x="470" y="460" text-anchor="middle" font-size="9.5" fill="#475569">MCO#6750: ControllerConfig carries references; MCO resolves the credentials for the rendered peers file.</text>
+  <text x="470" y="473" text-anchor="middle" font-size="9.5" fill="#475569">The structured API is implemented independently of the pending TechPreviewNoUpgrade gate promotion.</text>
 </svg>

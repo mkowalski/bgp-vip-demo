@@ -2,7 +2,9 @@
 
 Last updated: 2026-07-15 (runs 1–18) — ALL DEMO CRITERIA MET ON A FULL CLUSTER; second zebra bug ROOT-CAUSED AND FIXED — **the FRR fix alone is enough** (run18)
 
-## Demo acceptance status
+For the November 23 scheduled suite results, see the [run ledger](RUN-LEDGER.md#november-23-2026--nightly-51). The results below are from the original demo experiments.
+
+## Historical demo acceptance status
 
 | # | Criterion | Status | Evidence |
 |---|-----------|--------|----------|
@@ -21,8 +23,7 @@ routes; table-direct walk skips unselected — FRRouting/frr b2c17ad52, fixed
 in 10.7, backported here onto 10.4.3; see patches/frr/
 and the 4-case container lab in the session log). Plus two frr-k8s semantic
 layers: mode:all egress is bound to declared router prefixes (deny-any
-otherwise) — solved with high-seq raw route-map permits; and ip import-table
-must be present for zebra to track table 198.
+otherwise) — solved with high-seq raw route-map permits; and an early hypothesis that `ip import-table` was required. Run 20 disproved that hypothesis: `redistribute table-direct 198` reads the kernel table directly.
 
 ## Resolved: the worker-ingress advertisement race (runs 15-18) — FRR FIX ALONE IS ENOUGH
 

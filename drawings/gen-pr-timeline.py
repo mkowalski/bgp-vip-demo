@@ -6,9 +6,9 @@ Dates from:  gh api repos/<org>/<repo>/pulls/<n> --jq '[.created_at,.merged_at,.
 """
 import datetime as dt
 
-TODAY = dt.date(2026, 11, 9)
+TODAY = dt.date(2026, 11, 23)
 START = dt.date(2026, 6, 20)
-END = dt.date(2026, 11, 13)
+END = dt.date(2026, 11, 27)
 
 X0, X1 = 262, 950          # plot area
 Y0 = 100                   # first row
@@ -18,29 +18,29 @@ LABEL_X = 186
 def x(d):
     return X0 + (d - START).days / (END - START).days * (X1 - X0)
 
-# (repo-label-or-None, pr-label, opened, merged|None, state, text-side)
+# (repo-label-or-None, pr-label, opened, ended|None, state, text-side)
 # state: merged | open | closed ; side: 'r' text right of bar, 'l' left
 PRS = [
     ("openshift/kube-vip", "#2 #3 go/Makefile CI — fork build fixes", "2026-06-24", "2026-06-24", "merged", "r"),
     (None, "#4 Dockerfile.openshift", "2026-06-26", "2026-06-26", "merged", "r"),
-    (None, "#6 route re-assert — closed: FRR fix suffices", "2026-07-14", None, "closed", "l"),
+    (None, "#6 route re-assert — closed: FRR fix suffices", "2026-07-14", "2026-07-15", "closed", "l"),
     (None, "#12 upstream sync (incl. #1671/#1675)", "2026-08-10", "2026-08-17", "merged", "l"),
-    (None, "#14 merge upstream/main — closed: #12 superseded", "2026-08-17", None, "closed", "l"),
+    (None, "#14 merge upstream/main — closed: #12 superseded", "2026-08-17", "2026-08-17", "closed", "l"),
     (None, "#15 release-5.0 sync (in payload 09-28)", "2026-08-17", "2026-09-02", "merged", "l"),
     ("kube-vip/kube-vip", "#1604 HTTP health check in routing-table mode", "2026-06-18", "2026-06-25", "merged", "r"),
     (None, "#1627 kubeconfig", "2026-07-09", "2026-07-14", "merged", "r"),
     (None, "#1636 re-assert + realm", "2026-07-15", "2026-07-21", "merged", "r"),
     (None, "#1671 backend health-check addr", "2026-08-06", "2026-08-08", "merged", "l"),
     (None, "#1675 vip_skipdad (DAD skip)", "2026-08-07", "2026-08-08", "merged", "l"),
-    ("openshift/enhancements", "#1982 BGP-based VIP management EP", "2026-04-23", None, "open", "r"),
+    ("openshift/enhancements", "#1982 BGP-based VIP management EP", "2026-04-23", "2026-11-13", "merged", "r"),
     ("openshift/api", "#2923 gate + vipManagement", "2026-07-09", "2026-07-24", "merged", "l"),
     (None, "#2972 BGPVIPConfig CRD (TP API)", "2026-08-10", "2026-10-14", "merged", "l"),
     (None, "#3127 ship the BGPVIPConfig CRD in the payload (finding K)", "2026-10-26", "2026-10-26", "merged", "l"),
-    (None, "#3165 gate → TechPreviewNoUpgrade (chai-bot; needs crd-schema override)", "2026-11-09", None, "open", "l"),
+    (None, "#3165 gate → TechPreviewNoUpgrade (schema and crdify checks failing)", "2026-11-09", None, "open", "l"),
     ("dev-scripts", "#1929 BGP ToR", "2026-07-09", "2026-07-23", "merged", "r"),
     (None, "#1939 BGP_VIP_MANAGEMENT knob", "2026-07-30", "2026-07-31", "merged", "l"),
     (None, "#1945 v6 ToR peer + e2e fields + multihop BFD", "2026-08-06", "2026-10-21", "merged", "l"),
-    (None, "#1989 accept TechPreviewNoUpgrade (chai-bot; lgtm/approved)", "2026-11-09", None, "open", "l"),
+    (None, "#1989 accept TechPreviewNoUpgrade", "2026-11-09", "2026-11-09", "merged", "l"),
     ("FRRouting/frr", "#22676 zebra table-scoped fix", "2026-07-15", "2026-07-21", "merged", "r"),
     ("metallb/frr-k8s", "#470 redistribute design", "2026-07-15", None, "open", "l"),
     (None, "#511 mixed inline + secret-backed passwords (fixes #484)", "2026-10-22", "2026-10-28", "merged", "l"),
@@ -56,10 +56,16 @@ PRS = [
     (None, "#87522 lb-echo test workload out of default/ (finding I)", "2026-10-22", "2026-10-22", "merged", "l"),
     (None, "#87443 ovn-bgp-pre: from dev-scripts, not src (chai-bot via Slack)", "2026-10-21", "2026-10-21", "merged", "l"),
     (None, "#87762 bgp-vip-verify guards the CRD in the payload", "2026-10-27", "2026-10-28", "merged", "l"),
+    (None, "#88704 run both origin BGP suites", "2026-11-11", "2026-11-13", "merged", "l"),
+    (None, "#88780 add dual-stack lane", "2026-11-12", "2026-11-13", "merged", "l"),
+    (None, "#89019 suffix BGP jobs with -techpreview", "2026-11-17", "2026-11-17", "merged", "l"),
+    (None, "#89028 propagate unknown-suite failures (held)", "2026-11-17", None, "open", "l"),
+    ("openshift/origin", "#31893 gate-tagged BGP suites", "2026-11-11", "2026-11-11", "merged", "l"),
+    (None, "#31915 verify router-path exposure", "2026-11-17", "2026-11-18", "merged", "l"),
     ("cluster-network-operator", "#3046 statusmanager DS fix", "2026-07-10", "2026-10-21", "merged", "l"),
     (None, "#3047 BGP VIP support — DevPreview complete in-payload", "2026-07-10", "2026-10-15", "merged", "l"),
     (None, "#3070 frr-k8s CRD align", "2026-07-20", "2026-07-22", "merged", "r"),
-    (None, "#3080 frr-k8s asn format — closed: dup of #3070", "2026-07-21", None, "closed", "l"),
+    (None, "#3080 frr-k8s asn format — closed: dup of #3070", "2026-07-21", "2026-07-21", "closed", "l"),
     (None, "#3089 api vendor bump", "2026-07-24", "2026-07-29", "merged", "l"),
     (None, "#3195 align frr-k8s 5.1 CRDs (nextHop/allowAsIn/EVPN)", "2026-10-15", "2026-10-20", "merged", "l"),
     (None, "#3202 master-monitor: system-cluster-critical, mgmt annotation, no limits (OPNET-819)", "2026-10-22", "2026-10-26", "merged", "l"),
@@ -70,18 +76,20 @@ PRS = [
     ("machine-config-operator", "#6326 BGP VIP static pods", "2026-07-22", "2026-10-02", "merged", "l"),
     (None, "#6334 api vendor bump", "2026-07-24", "2026-07-27", "merged", "l"),
     (None, "#6643 static-pod reloader writable /tmp + /var/log/frr (finding B)", "2026-10-09", "2026-10-21", "merged", "l"),
-    (None, "#6655 vendor api + k8s 1.37 — closed: MCO team's #6661 supersedes", "2026-10-14", None, "closed", "l"),
+    (None, "#6655 vendor api + k8s 1.37 — closed: MCO team's #6661 supersedes", "2026-10-14", "2026-10-20", "closed", "l"),
     (None, "#6661 MCO k8s 1.37 rebase (umohnani8; api 6cace88a ⊇ BGPVIPConfig; OPNET-811 prereq)", "2026-10-16", "2026-10-22", "merged", "l"),
     (None, "#6673 static pods: no limits, mgmt annotation, kube-vip in kni-infra (OPNET-818)", "2026-10-22", "2026-10-23", "merged", "l"),
     (None, "#6685 peers propagation + disable-connected-check (OPNET-811 fixes)", "2026-10-27", "2026-10-30", "merged", "l"),
     (None, "#6686 BGPVIPConfig CR consumer, ConfigMap path removed (OPNET-811)", "2026-10-27", "2026-11-04", "merged", "l"),
-    ("openshift/installer", "#10710 vendor pin — closed (#10713)", "2026-07-24", None, "closed", "l"),
+    (None, "#6750 Secret references in ControllerConfig", "2026-11-11", "2026-11-13", "merged", "l"),
+    (None, "#6763 withdraw ingress on readiness", "2026-11-14", "2026-11-16", "merged", "l"),
+    ("openshift/installer", "#10710 vendor pin — closed (#10713)", "2026-07-24", "2026-07-24", "closed", "l"),
     (None, "#10713 rebase/vendor wave", "2026-07-24", "2026-07-28", "merged", "l"),
     (None, "#10718 BGP VIP support", "2026-07-28", "2026-08-17", "merged", "l"),
     (None, "#10931 install-config aligned with the CRD", "2026-09-29", "2026-10-20", "merged", "l"),
     (None, "#10985 vendor openshift/api 8c03d1c + k8s 1.37 (OPNET-810)", "2026-10-14", "2026-10-21", "merged", "l"),
     (None, "#11026 emit the BGPVIPConfig CR + peer password Secrets (OPNET-810)", "2026-10-27", "2026-11-04", "merged", "l"),
-    (None, "#11049 drop the bgp-vip-config ConfigMap — closed: superseded by #11073", "2026-10-30", None, "closed", "l"),
+    (None, "#11049 drop the bgp-vip-config ConfigMap — closed: superseded by #11073", "2026-10-30", "2026-11-06", "closed", "l"),
     (None, "#11073 drop the bgp-vip-config ConfigMap (chai-bot)", "2026-11-06", "2026-11-06", "merged", "l"),
 ]
 
@@ -103,7 +111,9 @@ PHASES = [
     ("TP consumers", "2026-10-27", "2026-10-27"),
     ("TP consumer merges", "2026-10-30", "2026-11-05"),
     ("ConfigMap removal", "2026-11-06", "2026-11-06"),
-    ("TP graduation", "2026-11-09", "2026-11-09"),
+    ("gate PR opened", "2026-11-09", "2026-11-09"),
+    ("suites wired", "2026-11-11", "2026-11-13"),
+    ("ingress hardening", "2026-11-16", "2026-11-18"),
 ]
 
 COLORS = {
@@ -116,7 +126,7 @@ rows = len(PRS)
 height = Y0 + rows * ROW + 60
 out = []
 out.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="{height}" viewBox="0 0 1000 {height}" font-family="Inter, Helvetica, Arial, sans-serif">')
-out.append(f'<text x="500" y="18" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">Upstreaming timeline &#8212; every PR, per repository (bar: opened &#8594; merged/today)</text>')
+out.append(f'<text x="500" y="18" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">Upstream PR milestones as of {TODAY} (bar: opened &#8594; merged, closed or snapshot)</text>')
 
 # week gridlines
 grid_bottom = Y0 + rows * ROW - 4
@@ -151,12 +161,12 @@ out.append("".join(ph))
 # rows
 body = []
 y = Y0
-for repo, label, opened, merged, state, side in PRS:
+for repo, label, opened, ended, state, side in PRS:
     fill, stroke, tcol = COLORS[state]
     opened_d = dt.date.fromisoformat(opened)
     clipped = opened_d < START           # opened before the chart window
     xo = x(max(opened_d, START))
-    xe = x(dt.date.fromisoformat(merged)) if merged else x(TODAY)
+    xe = x(dt.date.fromisoformat(ended)) if ended else x(TODAY)
     w = max(xe - xo, 10)
     if clipped:
         label = f"{label} (opened {opened})"

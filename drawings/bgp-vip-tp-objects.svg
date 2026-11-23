@@ -11,7 +11,7 @@
     </marker>
   </defs>
 
-  <text x="500" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">Tech Preview — every object and who reads it (BGPVIPConfig CRD, api#2972)</text>
+  <text x="500" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#1e293b">Implemented BGPVIPConfig flow — gate promotion pending</text>
 
   <!-- ===== user input ===== -->
   <rect x="30" y="52" width="200" height="96" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
@@ -70,15 +70,15 @@
   <!-- ===== operators ===== -->
   <rect x="250" y="286" width="220" height="100" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
   <text x="360" y="308" text-anchor="middle" font-size="13" font-weight="600" fill="#92400e">machine-config-operator</text>
-  <text x="360" y="326" text-anchor="middle" font-size="10" fill="#92400e">watches the CR, resolves the Secret</text>
-  <text x="360" y="340" text-anchor="middle" font-size="10" fill="#92400e">(type/size validated, never logged),</text>
-  <text x="360" y="354" text-anchor="middle" font-size="10" fill="#92400e">serializes to the internal transport;</text>
+  <text x="360" y="326" text-anchor="middle" font-size="10" fill="#92400e">validates referenced Secrets;</text>
+  <text x="360" y="340" text-anchor="middle" font-size="10" fill="#92400e">stores references in ControllerConfig;</text>
+  <text x="360" y="354" text-anchor="middle" font-size="10" fill="#92400e">resolves values at file-render time;</text>
   <text x="360" y="368" text-anchor="middle" font-size="10" fill="#92400e">writes condition Rendered (SSA)</text>
 
   <rect x="620" y="286" width="220" height="100" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
   <text x="730" y="308" text-anchor="middle" font-size="13" font-weight="600" fill="#92400e">cluster-network-operator</text>
   <text x="730" y="326" text-anchor="middle" font-size="10" fill="#92400e">watches the CR (defaultPeers),</text>
-  <text x="730" y="340" text-anchor="middle" font-size="10" fill="#92400e">copies the Secret to openshift-frr-k8s,</text>
+  <text x="730" y="340" text-anchor="middle" font-size="10" fill="#92400e">reads the Secret in openshift-config,</text>
   <text x="730" y="354" text-anchor="middle" font-size="10" fill="#92400e">renders FRRConfiguration; writes</text>
   <text x="730" y="368" text-anchor="middle" font-size="10" fill="#92400e">condition SessionsConfigured (SSA)</text>
 
@@ -95,7 +95,7 @@
   <rect x="30" y="292" width="180" height="56" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="5 3"/>
   <text x="120" y="314" text-anchor="middle" font-size="11" font-weight="600" fill="#3730a3">ControllerConfigSpec</text>
   <text x="120" y="329" text-anchor="middle" font-size="10" fill="#3730a3">.BGPVIPPeersJSON</text>
-  <text x="120" y="342" text-anchor="middle" font-size="10" fill="#3730a3">UNCHANGED transport from DP</text>
+  <text x="120" y="342" text-anchor="middle" font-size="10" fill="#3730a3">peer Secret references (#6750)</text>
   <line x1="250" y1="322" x2="215" y2="320" stroke="#475569" stroke-width="2" marker-end="url(#arrow2)"/>
 
   <rect x="30" y="418" width="360" height="112" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
@@ -106,22 +106,22 @@
   <text x="210" y="501" text-anchor="middle" font-size="10" fill="#3730a3">peers-file changes covered by a NodeDisruptionPolicy</text>
   <text x="210" y="515" text-anchor="middle" font-size="10" fill="#3730a3">&#8594; day-2 peer edits apply without reboots (~45s)</text>
   <line x1="120" y1="348" x2="150" y2="413" stroke="#475569" stroke-width="2" marker-end="url(#arrow2)"/>
-  <text x="100" y="384" text-anchor="middle" font-size="10" fill="#64748b">templates</text>
+  <text x="100" y="384" text-anchor="middle" font-size="10" fill="#64748b">resolve at render time</text>
 
   <!-- ===== CNO-produced objects ===== -->
   <rect x="620" y="418" width="220" height="92" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
   <text x="730" y="439" text-anchor="middle" font-size="12" font-weight="600" fill="#3730a3">FRRConfiguration "bgp-vip"</text>
   <text x="730" y="455" text-anchor="middle" font-size="10" fill="#3730a3">ns openshift-frr-k8s, sessions only</text>
   <text x="730" y="469" text-anchor="middle" font-size="10" fill="#3730a3">+ BFDProfile "vip-bfd"</text>
-  <text x="730" y="483" text-anchor="middle" font-size="10" fill="#3730a3">neighbor passwordSecret reference</text>
-  <text x="730" y="497" text-anchor="middle" font-size="10" fill="#3730a3">(rendered inline until frr-k8s#511 ships)</text>
+  <text x="730" y="483" text-anchor="middle" font-size="10" fill="#3730a3">resolved neighbor password (inline)</text>
+  <text x="730" y="497" text-anchor="middle" font-size="10" fill="#3730a3">target: passwordSecret reference</text>
   <line x1="730" y1="386" x2="730" y2="413" stroke="#475569" stroke-width="2" marker-end="url(#arrow2)"/>
   <text x="748" y="404" font-size="10" fill="#64748b">renders</text>
 
   <rect x="860" y="418" width="120" height="92" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
   <text x="920" y="444" text-anchor="middle" font-size="10" font-weight="600" fill="#92400e">frr-metrics</text>
-  <text x="920" y="458" text-anchor="middle" font-size="10" fill="#92400e">companion DS +</text>
-  <text x="920" y="472" text-anchor="middle" font-size="10" fill="#92400e">Secret copy in</text>
+  <text x="920" y="458" text-anchor="middle" font-size="10" fill="#92400e">companion DS</text>
+  <text x="920" y="472" text-anchor="middle" font-size="10" fill="#92400e">runs in</text>
   <text x="920" y="486" text-anchor="middle" font-size="10" fill="#92400e">openshift-frr-k8s</text>
   <line x1="820" y1="386" x2="905" y2="413" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrowlight2)"/>
 
@@ -150,7 +150,7 @@
   <text x="500" y="738" text-anchor="middle" font-size="10" fill="#64748b">user surface: install-config at day-0, the admission-validated BGPVIPConfig CR at day-2 &#8212; with status conditions Rendered + SessionsConfigured reporting progress</text>
 
   <line x1="30" y1="764" x2="970" y2="764" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="500" y="777" text-anchor="middle" font-size="9.5" fill="#475569">Status 2026-11-09: implemented, in Accepted nightlies since 11-07. CRD in the payload (api#3127); installer emits the CR + Secrets (#11026, 11-04); MCO reads only the CR (#6686, 11-04);</text>
-  <text x="500" y="790" text-anchor="middle" font-size="9.5" fill="#475569">CNO reads only the CR (#3207, 11-05), with Rendered/SessionsConfigured conditions. The ConfigMap is gone (installer#11073, 11-06). Left: CNO renders</text>
-  <text x="500" y="803" text-anchor="middle" font-size="9.5" fill="#475569">the peer password inline until a frr-k8s release with #511 reaches the payload. The node-side contract below the transport is the merged Dev Preview one.</text>
+  <text x="500" y="777" text-anchor="middle" font-size="9.5" fill="#475569">November 23, 2026: installer#11026 writes the CR and Secrets. MCO#6750 keeps resolved credentials out of ControllerConfig; the rendered peers file still contains them.</text>
+  <text x="500" y="790" text-anchor="middle" font-size="9.5" fill="#475569">CNO#3207 watches the CR. The current FRRConfiguration uses an inline password; switching to a Secret reference depends on frr-k8s compatibility.</text>
+  <text x="500" y="803" text-anchor="middle" font-size="9.5" fill="#475569">The ConfigMap was removed by installer#11073. API#3165 (gate promotion) is a separate, open PR.</text>
 </svg>

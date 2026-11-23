@@ -2,7 +2,7 @@
 
 Status: **FILED as https://github.com/metallb/frr-k8s/issues/469** (2026-07-14).
 This file is kept as the source-verified reference material behind the issue.
-Tracked in NEXT-STEPS.md §B.
+Original tracker: [productization history, §B](PRODUCTIZATION-HISTORY.md#b-upstream-contributions).
 
 ---
 

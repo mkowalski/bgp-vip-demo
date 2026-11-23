@@ -1,5 +1,7 @@
 # Design: `[OCPFeatureGate:BGPBasedVIPManagement]` origin tests and dual-stack lane
 
+> Historical design/plan. The suites merged in [origin#31893](https://github.com/openshift/origin/pull/31893). The final CI integration uses the existing verify step; see the [current job matrix](../../../README.md#ci) for names and schedules.
+
 Date: 2026-11-09, rev 5 2026-11-10
 Status: **approved** by both model reviewers (GPT-6 Astra max, Claude Opus 5.5
 max) after four rounds; rev 5 applies their final small changes. Mat asked for model-only review, no human in the loop.

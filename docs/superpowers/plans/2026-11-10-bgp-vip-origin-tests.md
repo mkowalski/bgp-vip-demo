@@ -1,5 +1,7 @@
 ## BGP VIP origin e2e tests — implementation plan
 
+> Historical design/plan. The suites merged in [origin#31893](https://github.com/openshift/origin/pull/31893). The final CI integration uses the existing verify step; see the [current job matrix](../../../README.md#ci) for names and schedules.
+
 Implements design rev 5 (`docs/superpowers/specs/2026-11-09-bgp-vip-origin-tests-design.md`).
 Delivered as **openshift/origin#31893** (branch `mkowalski:bgp-vip-origin-tests`).
 
@@ -49,9 +51,10 @@ Build note: build `openshift-tests` with `-trimpath` (or from a GOPATH-shaped
 path) — the extension filter keeps only specs whose code location contains
 `github.com/openshift/origin/`; a `/src` build lists no origin tests.
 
-### Task 6 — CI lane (branch only, no PR until Mat says so)
+### Task 6 — CI lane (as delivered)
 
-openshift/release: step ref `baremetalds-e2e-bgp-vip-origin` running both
-suites with the hypervisor JSON; dual-stack workflow; periodic
-`e2e-metal-ipi-bgp-vip-dualstack` at `0 3,15 * * *`, v4 lane at
-`0 2,14 * * *`; `-techpreview` names at the TP switch.
+[Release #88704](https://github.com/openshift/release/pull/88704) integrated
+both suites into `baremetalds-e2e-bgp-vip-verify`, rather than adding a
+separate runner ref. [#88780](https://github.com/openshift/release/pull/88780)
+added dual-stack. [#89019](https://github.com/openshift/release/pull/89019)
+renamed the jobs independently of gate promotion.
