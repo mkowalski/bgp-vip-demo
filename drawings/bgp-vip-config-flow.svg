@@ -72,7 +72,7 @@
   <text x="375" y="276" text-anchor="middle" font-size="11" fill="#64748b">vipManagement=BGP</text>
 
   <line x1="30" y1="434" x2="910" y2="434" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="470" y="447" text-anchor="middle" font-size="9.5" fill="#475569">November 23, 2026: the installer produces the CR and peer Secrets; installer#11073 removed the ConfigMap.</text>
+  <text x="470" y="447" text-anchor="middle" font-size="9.5" fill="#475569">December 1, 2026: the installer produces the CR and peer Secrets; installer#11139 limits peer overrides to 16 hosts.</text>
   <text x="470" y="460" text-anchor="middle" font-size="9.5" fill="#475569">MCO#6750: ControllerConfig carries references; MCO resolves the credentials for the rendered peers file.</text>
   <text x="470" y="473" text-anchor="middle" font-size="9.5" fill="#475569">The structured API is implemented independently of the pending TechPreviewNoUpgrade gate promotion.</text>
 </svg>

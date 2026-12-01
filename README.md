@@ -5,17 +5,21 @@ Working demo and upstreaming workspace of
 (OPNET-595/OPNET-773): BGP-based VIP management for on-premise OpenShift —
 kube-vip (routing-table mode) + frr-k8s static pods replacing keepalived.
 
-## Status — November 23, 2026
+## Status — December 1, 2026
 
 The [enhancement](https://github.com/openshift/enhancements/pull/1982), CR-based
 installer and operator consumers, and both [origin test suites](https://github.com/openshift/origin/pull/31893)
 have merged. **Tech Preview promotion has not:** [api#3165](https://github.com/openshift/api/pull/3165)
 is open, and the IPv4 and dual-stack workflows still use `DevPreviewNoUpgrade`.
 
-In the November 23 nightlies IPv4 passed **8/8** BGP tests; dual-stack passed
-**7/8**. The ingress movement test could not prove that both families used the
-selected router before deletion. See the [run evidence](docs/RUN-LEDGER.md#november-23-2026--nightly-51)
-and [remaining work](docs/NEXT-STEPS.md) for the gate checks, held CI fix and CNO credential follow-up.
+The November 27 dual-stack Dev Preview rehearsal passed **all eight BGP tests**
+without skips, but failed parallel conformance. Its proposed CNO presubmit
+([release#89451](https://github.com/openshift/release/pull/89451)) **closed unmerged**;
+it is not an installed CNO job. The December 1 morning IPv4 and dual-stack
+5.1 nightlies failed during setup, before the BGP tests. See the
+[run ledger](docs/RUN-LEDGER.md#december-1-2026--51-nightlies) and
+[current tracker](docs/NEXT-STEPS.md) for the distinction between those runs,
+local installer checks and the unverified authenticated Tech Preview installs.
 
 ### Demo evidence
 
@@ -35,12 +39,14 @@ script.
 | Structured API | [BGPVIPConfig](https://github.com/openshift/api/pull/2972) and its [payload CRD](https://github.com/openshift/api/pull/3127); [MCO](https://github.com/openshift/machine-config-operator/pull/6686) and [CNO](https://github.com/openshift/cluster-network-operator/pull/3207) consume the CR. [Installer #11073](https://github.com/openshift/installer/pull/11073) removed the old ConfigMap. |
 | November fixes | [MCO #6750](https://github.com/openshift/machine-config-operator/pull/6750) keeps resolved passwords out of ControllerConfig. [MCO #6763](https://github.com/openshift/machine-config-operator/pull/6763) withdraws ingress on readiness; [origin #31915](https://github.com/openshift/origin/pull/31915) verifies actual traffic exposure before moving a router. |
 | CI | [Release #88704](https://github.com/openshift/release/pull/88704) wired both suites into the BGP verify step; [#88780](https://github.com/openshift/release/pull/88780) added the dual-stack lane and [#89019](https://github.com/openshift/release/pull/89019) renamed the jobs. |
+| Peer authentication | [FRR #149](https://github.com/openshift/frr/pull/149) picked up the mixed-password webhook fix. [CNO #3239](https://github.com/openshift/cluster-network-operator/pull/3239) switched the generated neighbors to Secret references. |
+| Installer and metrics | [Installer #11139](https://github.com/openshift/installer/pull/11139) caps hosts specifying `bgpPeers` at 16. [CNO #3241](https://github.com/openshift/cluster-network-operator/pull/3241) fixed the master metrics listener on `main`; its [5.1 backport](https://github.com/openshift/cluster-network-operator/pull/3245) closed unmerged. |
 
 [Current tracker](docs/NEXT-STEPS.md) · [Historical PR and Jira mapping](docs/PRODUCTIZATION-HISTORY.md)
 
-Selected upstream milestones (June–November 2026):
+Selected upstream milestones through December 1 (green: merged; amber: open; purple ×: closed unmerged):
 
-<img src="drawings/bgp-vip-pr-timeline.svg" alt="Upstreaming timeline: selected PRs per repository, opened to merged" style="width: 95%; max-width: 1000px;">
+<img src="drawings/bgp-vip-pr-timeline.svg" alt="PR timeline: merged, open, and closed without merging" style="width: 95%; max-width: 1000px;">
 
 ## Document map
 
@@ -96,8 +102,9 @@ validation, no status, inline password:
 The second diagram shows the **implemented CR-based path**, even when the
 cluster selects DevPreview. The installer writes `BGPVIPConfig` and peer
 Secrets; both operators watch the CR. ControllerConfig carries Secret
-references, which MCO resolves for the rendered peers file. CNO still
-renders the password inline in the FRRConfiguration. Gate promotion is separate.
+references, which MCO resolves for the rendered peers file. CNO copies the
+password into a managed Secret in `openshift-frr-k8s`; the FRRConfiguration
+references that Secret and contains no inline password. Gate promotion is separate.
 
 <img src="drawings/bgp-vip-tp-objects.svg" alt="Tech Preview objects and configuration flow" style="width: 95%; max-width: 1000px;">
 

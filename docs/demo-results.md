@@ -2,7 +2,7 @@
 
 Last updated: 2026-07-15 (runs 1–18) — ALL DEMO CRITERIA MET ON A FULL CLUSTER; second zebra bug ROOT-CAUSED AND FIXED — **the FRR fix alone is enough** (run18)
 
-For the November 23 scheduled suite results, see the [run ledger](RUN-LEDGER.md#november-23-2026--nightly-51). The results below are from the original demo experiments.
+For the November rehearsal and December 1 scheduled runs, see the [run ledger](RUN-LEDGER.md#december-1-2026--51-nightlies). The results below are from the original demo experiments.
 
 ## Historical demo acceptance status
 

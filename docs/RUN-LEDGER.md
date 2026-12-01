@@ -96,6 +96,16 @@ urllib re-issues it as GET → 405; story creation = `issuetype: Story`,
 `gh` token cannot list signing keys; the Jira account cannot add attachments
 on OCPBUGS. The `task` subagent tool is denied by user rules — work inline.
 
+### December 1, 2026 — 5.1 nightlies
+
+The latest completed [IPv4 morning run](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-techpreview/2127583938875494400) and [dual-stack morning run](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-dualstack-techpreview/2127598965271564288) failed in `baremetalds-devscripts-setup`, before the BGP suites. The [EVPN run](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-ovn-bgp-evpn-techpreview/2127583936371494912) and [November 30 OVN + MetalLB run](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-ovn-bgp-metallb-techpreview/2127221334810300416) stopped at the same step. These are setup failures, not BGP test failures. The [December 1 afternoon dual-stack run](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-dualstack-techpreview/2127780260547137536) had no final result at the snapshot.
+
+### November 25–27, 2026 — CNO rehearsal and TP preflight
+
+The [first release #89451 rehearsal](https://prow.ci.openshift.org/view/gs/test-platform-results-public/pr-logs/pull/openshift_release/89451/rehearse-89451-pull-ci-openshift-cluster-network-operator-main-e2e-metal-ipi-bgp-vip-ovn-bgp-techpreview/2125627959636135936) stopped in setup at the FRR metrics rollout. After [CNO #3241](https://github.com/openshift/cluster-network-operator/pull/3241) merged, the [dual-stack Dev Preview rehearsal](https://prow.ci.openshift.org/view/gs/test-platform-results-public/pr-logs/pull/openshift_release/89451/rehearse-89451-pull-ci-openshift-cluster-network-operator-main-e2e-metal-ipi-bgp-vip-ovn-bgp-techpreview/2126290918645436416) completed setup. All **6 regular and 2 disruptive** BGP tests passed, with no flakes or skips. Parallel conformance failed (6 blocking, 13 informing); the job-name assertion failed on three attempts because `-techpreview` did not match `DevPreviewNoUpgrade`. The proposed presubmit subsequently closed without merging.
+
+**Separate TP preflight:** a test-only installer (`c60b317`, including API #3165) generated manifests for synthetic IPv4 and dual-stack configurations selecting `TechPreviewNoUpgrade`, with the expected peers. On an 18-host fixture it accepted 16 overrides and rejected 17 before provisioning. Neither planned authenticated TP bare-metal install acquired a lease or Prow run ID; there is no live TP result from this batch.
+
 ### November 23, 2026 — nightly 5.1
 
 | Run | Regular / disruptive suites | Interpretation |

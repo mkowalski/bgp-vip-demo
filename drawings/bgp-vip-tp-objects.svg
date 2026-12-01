@@ -30,7 +30,7 @@
   <!-- installer -->
   <rect x="290" y="52" width="170" height="96" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
   <text x="375" y="80" text-anchor="middle" font-size="13" font-weight="600" fill="#92400e">installer</text>
-  <text x="375" y="98" text-anchor="middle" font-size="10" fill="#92400e">same validation as the CRD,</text>
+  <text x="375" y="98" text-anchor="middle" font-size="10" fill="#92400e">≤16 hosts with peer overrides,</text>
   <text x="375" y="112" text-anchor="middle" font-size="10" fill="#92400e">generates the CR + the Secret</text>
   <text x="375" y="126" text-anchor="middle" font-size="10" fill="#92400e">from the install-config password</text>
   <line x1="230" y1="100" x2="285" y2="100" stroke="#475569" stroke-width="2" marker-end="url(#arrow2)"/>
@@ -78,7 +78,7 @@
   <rect x="620" y="286" width="220" height="100" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
   <text x="730" y="308" text-anchor="middle" font-size="13" font-weight="600" fill="#92400e">cluster-network-operator</text>
   <text x="730" y="326" text-anchor="middle" font-size="10" fill="#92400e">watches the CR (defaultPeers),</text>
-  <text x="730" y="340" text-anchor="middle" font-size="10" fill="#92400e">reads the Secret in openshift-config,</text>
+  <text x="730" y="340" text-anchor="middle" font-size="10" fill="#92400e">copies the source Secret's password,</text>
   <text x="730" y="354" text-anchor="middle" font-size="10" fill="#92400e">renders FRRConfiguration; writes</text>
   <text x="730" y="368" text-anchor="middle" font-size="10" fill="#92400e">condition SessionsConfigured (SSA)</text>
 
@@ -113,8 +113,8 @@
   <text x="730" y="439" text-anchor="middle" font-size="12" font-weight="600" fill="#3730a3">FRRConfiguration "bgp-vip"</text>
   <text x="730" y="455" text-anchor="middle" font-size="10" fill="#3730a3">ns openshift-frr-k8s, sessions only</text>
   <text x="730" y="469" text-anchor="middle" font-size="10" fill="#3730a3">+ BFDProfile "vip-bfd"</text>
-  <text x="730" y="483" text-anchor="middle" font-size="10" fill="#3730a3">resolved neighbor password (inline)</text>
-  <text x="730" y="497" text-anchor="middle" font-size="10" fill="#3730a3">target: passwordSecret reference</text>
+  <text x="730" y="483" text-anchor="middle" font-size="10" fill="#3730a3">neighbor.passwordSecret references</text>
+  <text x="730" y="497" text-anchor="middle" font-size="10" fill="#3730a3">a managed Secret in this namespace</text>
   <line x1="730" y1="386" x2="730" y2="413" stroke="#475569" stroke-width="2" marker-end="url(#arrow2)"/>
   <text x="748" y="404" font-size="10" fill="#64748b">renders</text>
 
@@ -150,7 +150,7 @@
   <text x="500" y="738" text-anchor="middle" font-size="10" fill="#64748b">user surface: install-config at day-0, the admission-validated BGPVIPConfig CR at day-2 &#8212; with status conditions Rendered + SessionsConfigured reporting progress</text>
 
   <line x1="30" y1="764" x2="970" y2="764" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="500" y="777" text-anchor="middle" font-size="9.5" fill="#475569">November 23, 2026: installer#11026 writes the CR and Secrets. MCO#6750 keeps resolved credentials out of ControllerConfig; the rendered peers file still contains them.</text>
-  <text x="500" y="790" text-anchor="middle" font-size="9.5" fill="#475569">CNO#3207 watches the CR. The current FRRConfiguration uses an inline password; switching to a Secret reference depends on frr-k8s compatibility.</text>
+  <text x="500" y="777" text-anchor="middle" font-size="9.5" fill="#475569">December 1, 2026: installer#11139 caps day-0 host overrides at 16. The lower day-2 CRD bound is proposed in API#3165.</text>
+  <text x="500" y="790" text-anchor="middle" font-size="9.5" fill="#475569">MCO#6750 resolves references for the peers file; CNO#3239 uses a namespace-local Secret reference. FRR#149 includes the mixed-password webhook fix.</text>
   <text x="500" y="803" text-anchor="middle" font-size="9.5" fill="#475569">The ConfigMap was removed by installer#11073. API#3165 (gate promotion) is a separate, open PR.</text>
 </svg>

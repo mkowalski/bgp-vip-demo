@@ -6,9 +6,9 @@ Dates from:  gh api repos/<org>/<repo>/pulls/<n> --jq '[.created_at,.merged_at,.
 """
 import datetime as dt
 
-TODAY = dt.date(2026, 11, 23)
+TODAY = dt.date(2026, 12, 1)
 START = dt.date(2026, 6, 20)
-END = dt.date(2026, 11, 27)
+END = TODAY + dt.timedelta(days=4)
 
 X0, X1 = 262, 950          # plot area
 Y0 = 100                   # first row
@@ -36,7 +36,7 @@ PRS = [
     ("openshift/api", "#2923 gate + vipManagement", "2026-07-09", "2026-07-24", "merged", "l"),
     (None, "#2972 BGPVIPConfig CRD (TP API)", "2026-08-10", "2026-10-14", "merged", "l"),
     (None, "#3127 ship the BGPVIPConfig CRD in the payload (finding K)", "2026-10-26", "2026-10-26", "merged", "l"),
-    (None, "#3165 gate → TechPreviewNoUpgrade (schema and crdify checks failing)", "2026-11-09", None, "open", "l"),
+    (None, "#3165 gate → TechPreviewNoUpgrade (schema red; crdify overridden)", "2026-11-09", None, "open", "l"),
     ("dev-scripts", "#1929 BGP ToR", "2026-07-09", "2026-07-23", "merged", "r"),
     (None, "#1939 BGP_VIP_MANAGEMENT knob", "2026-07-30", "2026-07-31", "merged", "l"),
     (None, "#1945 v6 ToR peer + e2e fields + multihop BFD", "2026-08-06", "2026-10-21", "merged", "l"),
@@ -44,6 +44,8 @@ PRS = [
     ("FRRouting/frr", "#22676 zebra table-scoped fix", "2026-07-15", "2026-07-21", "merged", "r"),
     ("metallb/frr-k8s", "#470 redistribute design", "2026-07-15", None, "open", "l"),
     (None, "#511 mixed inline + secret-backed passwords (fixes #484)", "2026-10-22", "2026-10-28", "merged", "l"),
+    ("openshift/frr", "#149 downstream frr-k8s sync including #511", "2026-11-25", "2026-11-25", "merged", "l"),
+    ("openshift/metallb", "#315 catalog pod polling fix", "2026-11-25", None, "open", "l"),
     ("ovn-kubernetes", "#7099 VTEP prefers node primary addr (OCPBUGS-130338; issue #7090)", "2026-10-12", None, "open", "l"),
     ("openshift/release", "#80926 kube-vip project onboarding", "2026-06-23", "2026-06-24", "merged", "r"),
     (None, "#81065 kube-vip rebasebot periodic", "2026-06-25", "2026-07-15", "merged", "r"),
@@ -60,6 +62,8 @@ PRS = [
     (None, "#88780 add dual-stack lane", "2026-11-12", "2026-11-13", "merged", "l"),
     (None, "#89019 suffix BGP jobs with -techpreview", "2026-11-17", "2026-11-17", "merged", "l"),
     (None, "#89028 propagate unknown-suite failures (held)", "2026-11-17", None, "open", "l"),
+    (None, "#89446 CNO presubmit — superseded by #89451", "2026-11-25", "2026-11-25", "closed", "l"),
+    (None, "#89451 CNO presubmit — deferred, not merged", "2026-11-25", "2026-12-01", "closed", "l"),
     ("openshift/origin", "#31893 gate-tagged BGP suites", "2026-11-11", "2026-11-11", "merged", "l"),
     (None, "#31915 verify router-path exposure", "2026-11-17", "2026-11-18", "merged", "l"),
     ("cluster-network-operator", "#3046 statusmanager DS fix", "2026-07-10", "2026-10-21", "merged", "l"),
@@ -71,6 +75,9 @@ PRS = [
     (None, "#3202 master-monitor: system-cluster-critical, mgmt annotation, no limits (OPNET-819)", "2026-10-22", "2026-10-26", "merged", "l"),
     (None, "#3206 vendor api + client-go to master (chai-bot; OPNET-812)", "2026-10-27", "2026-11-02", "merged", "l"),
     (None, "#3207 BGPVIPConfig CR consumer, ConfigMap path removed (OPNET-812)", "2026-10-27", "2026-11-05", "merged", "l"),
+    (None, "#3239 use namespace-local peer Secret references", "2026-11-25", "2026-11-26", "merged", "l"),
+    (None, "#3241 master metrics listener fix (main)", "2026-11-26", "2026-11-27", "merged", "l"),
+    (None, "#3245 metrics fix backport (release-5.1) — not merged", "2026-11-30", "2026-11-30", "closed", "l"),
     ("baremetal-runtimecfg", "#395 FRR peer-file rendering", "2026-07-10", "2026-08-13", "merged", "l"),
     ("ocp-build-data", "#11838 ose-kube-vip in payload", "2026-07-15", "2026-08-14", "merged", "l"),
     ("machine-config-operator", "#6326 BGP VIP static pods", "2026-07-22", "2026-10-02", "merged", "l"),
@@ -91,6 +98,7 @@ PRS = [
     (None, "#11026 emit the BGPVIPConfig CR + peer password Secrets (OPNET-810)", "2026-10-27", "2026-11-04", "merged", "l"),
     (None, "#11049 drop the bgp-vip-config ConfigMap — closed: superseded by #11073", "2026-10-30", "2026-11-06", "closed", "l"),
     (None, "#11073 drop the bgp-vip-config ConfigMap (chai-bot)", "2026-11-06", "2026-11-06", "merged", "l"),
+    (None, "#11139 limit hosts specifying BGP peer overrides to 16", "2026-11-25", "2026-11-25", "merged", "l"),
 ]
 
 PHASES = [
@@ -119,7 +127,7 @@ PHASES = [
 COLORS = {
     "merged": ("#bbf7d0", "#16a34a", "#166534"),
     "open":   ("#fde68a", "#d97706", "#92400e"),
-    "closed": ("#e2e8f0", "#94a3b8", "#475569"),
+    "closed": ("#f3e8ff", "#9333ea", "#6b21a8"),
 }
 
 rows = len(PRS)
@@ -195,7 +203,7 @@ ly = height - 22
 out.append(f'''<g font-size="11">
  <rect x="150" y="{ly}" width="26" height="12" rx="3" fill="#bbf7d0" stroke="#16a34a"/><text x="182" y="{ly+10}" fill="#166534">merged</text>
  <rect x="250" y="{ly}" width="26" height="12" rx="3" fill="#fde68a" stroke="#d97706"/><text x="282" y="{ly+10}" fill="#92400e">open (review-gated)</text>
- <rect x="420" y="{ly}" width="26" height="12" rx="3" fill="#e2e8f0" stroke="#94a3b8"/><text x="452" y="{ly+10}" fill="#475569">closed unmerged</text>
+ <rect x="420" y="{ly}" width="26" height="12" rx="3" fill="{COLORS['closed'][0]}" stroke="{COLORS['closed'][1]}"/><text x="452" y="{ly+10}" fill="{COLORS['closed'][2]}">× closed unmerged</text>
 </g>''')
 out.append('</svg>')
 

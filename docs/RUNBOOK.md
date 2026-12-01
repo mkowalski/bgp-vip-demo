@@ -208,6 +208,13 @@ is deliberately unused (single BGP speaker per node, one session set).
 
 ## 5. Verification checklist
 
+Record the payload digest, the checksum of the installer actually used by
+dev-scripts, and the cluster's effective feature gates. A `-techpreview` job
+name is not proof of `TechPreviewNoUpgrade`. For authenticated peers, verify
+that the `bgp-vip` FRRConfiguration uses `passwordSecret`, has no inline
+`password`, and references an existing Secret in `openshift-frr-k8s`.
+Check session establishment separately; do not print Secret values.
+
 ```bash
 # ToR view (hypervisor)
 podman exec bgp-tor vtysh -c "show bgp summary"       # sessions per node
