@@ -153,18 +153,14 @@ estimate:
 | OVN + MetalLB, [Dec 14](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-ovn-bgp-metallb-techpreview/2132294913771966464) | FAILURE (also Dec 9, 11) | 6/6 regular passed; the disruptive day-2 peer-timer change failed (`timed out after 5m0s waiting to see the new timers in FRRConfiguration/bgp-vip`); "Cluster should be stable after installation" failed |
 | OVN + EVPN, [Dec 10](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-ovn-bgp-evpn-techpreview/2130845194860367872) | FAILURE at `bgp-vip-ovn-bgp-evpn-verify` (Dec 8 was an infra failure) | finding C ([OCPBUGS-130338](https://redhat.atlassian.net/browse/OCPBUGS-130338)) — upstream draft [ovn-k#7099](https://github.com/ovn-kubernetes/ovn-kubernetes/pull/7099), parallel config-option draft [ovn-k#7129](https://github.com/ovn-kubernetes/ovn-kubernetes/pull/7129) |
 
-Reading the two green runs' artifacts: a Prow `SUCCESS` does not mean every
-entry in the XMLs passed. In both Dec 14 runs the eight
-`[OCPFeatureGate:BGPBasedVIPManagement]` tests appear exactly once each and
-pass, but each regular-suite JUnit *separately records* first-attempt
-failures for the **untagged** `Cluster should be stable before test is
-started` and `Cluster should be stable after installation is complete`
-monitors — "some operators were unstable for too long … recovered, 9m40s:
-image-registry, openshift-apiserver, kube-apiserver progressing" — each
-beside its retried pass, which is why the suite, the verify step and the
-job still finished green. The disruptive-suite XMLs record no monitor
-failures. Treat the 8/8 gate-tagged results as the feature evidence and the
-monitor entries as unrelated cluster-stability noise.
+Both Dec 14 Prow jobs finished `SUCCESS`. In each run all eight
+`[OCPFeatureGate:BGPBasedVIPManagement]` tests passed with no skips. The
+regular-suite JUnit also records failures for two untagged cluster-stability
+checks, before tests and after installation, alongside non-failing entries
+for those same checks. The IPv4 failure detail reports that the affected
+operators recovered after about 9m40s; the dual-stack detail reports that
+kube-apiserver was still progressing at the end of the observed window. The
+disruptive-suite JUnit contains no cluster-stability failures.
 
 Housekeeping verified this pass: [dev-scripts#1989](https://github.com/openshift-metal3/dev-scripts/pull/1989)
 (accept `TechPreviewNoUpgrade`) **merged 2026-11-09** (`8566e6b`);
