@@ -122,6 +122,19 @@ Install takes 60–75 min. First host provisioning: `make requirements configure
 
 ### 5.1 cycle (run 5.1-evpn, 2026-10-08) — what changed vs the above
 
+> **Warning (2026-12-14): current 5.1 nightlies are broken for BGP VIP
+> installs.** Since 2026-11-27 the 5.1 nightly payloads carry the frr-k8s
+> metrics exporter from [openshift/frr#149](https://github.com/openshift/frr/pull/149),
+> which crash-loops against release-5.1 CNO's
+> `--metrics-bind-address=[::]` (`listen tcp: address [[::]]:9141: missing
+> port in address`) — installs hang at `frr-k8s-master-monitor` and fail
+> ([CNO #3241](https://github.com/openshift/cluster-network-operator/pull/3241)
+> fixed `main` and release-5.2; the 5.1 backport
+> [#3245](https://github.com/openshift/cluster-network-operator/pull/3245)
+> was closed "not doing it"). For a current deploy use a 5.2 nightly; the
+> notes below are the historical recipe. See
+> [RUN-LEDGER, December 14](RUN-LEDGER.md#december-14-2026--status-reconciliation).
+
 - `config_root.sh` on metal-u15: `OPENSHIFT_RELEASE_IMAGE=quay.io/mkowalski/ocp-release:bgp-vip-5.1`,
   **no** `KNI_INSTALL_FROM_GIT`/`OPENSHIFT_INSTALL_PATH` (the stock installer
   in the 5.1 nightly has #10718). Backup: `config_root.sh.pre-5.1-20261008`.

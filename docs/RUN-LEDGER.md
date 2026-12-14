@@ -96,6 +96,93 @@ urllib re-issues it as GET → 405; story creation = `issuetype: Story`,
 `gh` token cannot list signing keys; the Jira account cannot add attachments
 on OCPBUGS. The `task` subagent tool is denied by user rules — work inline.
 
+### December 14, 2026 — status reconciliation
+
+(5.1 broken, 5.2 evidence, gate unchanged)
+
+**Feature gate (both releases, verified in openshift/api `features/features.go`):**
+`BGPBasedVIPManagement` is `DevPreviewNoUpgrade`-only on `master`,
+`release-5.1`, `release-5.2` and `release-5.3`.
+[api#3165](https://github.com/openshift/api/pull/3165) is still open — head
+`7f1c9fa83`, `lgtm` label, `ci/pipeline-gate` green, but the
+`verify-crd-schema` and `verify-crdify` commit statuses are red and no
+approving review has landed.
+[OCPSTRAT-1840](https://redhat.atlassian.net/browse/OCPSTRAT-1840) records
+the intent (Dec 4, Mat): "DPNU in 5.1; hopefully TPNU in 5.2" — hoped for,
+not committed. Gate status and CI execution are separate facts; both are
+recorded below.
+
+**5.1 — broken since 2026-11-27, no fix planned.** The 5.1 nightly BGP lanes
+were green through **2026-11-26** (both the IPv4 and the dual-stack lane,
+verified in Sippy) and have failed every run since **2026-11-27**, when the
+re-exported frr-k8s metrics exporter from
+[openshift/frr#149](https://github.com/openshift/frr/pull/149) entered the
+5.1 nightly payload; [CNO #3241](https://github.com/openshift/cluster-network-operator/pull/3241) —
+the fix — merged to `main` later that same day. Root cause (confirmed in the
+[Dec 14 IPv4 run](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-techpreview/2132294908793327616),
+nightly `5.1.0-0.nightly-2026-12-13-163221`): 5.1 payloads carry that
+exporter (`net.JoinHostPort` listen-address parsing), but release-5.1 CNO
+still renders `--metrics-bind-address=[::]`. All three
+`frr-k8s-master-monitor` pods crash-loop with
+
+```
+listen tcp: address [[::]]:9141: missing port in address
+```
+
+→ `Cluster operator network Degraded: RolloutHung` ("DaemonSet
+openshift-frr-k8s/frr-k8s-master-monitor rollout is not making progress") →
+`make ocp_run` Error 6, failure in `baremetalds-devscripts-setup` before any
+BGP test executes. #3241's 5.1 backport
+[#3245](https://github.com/openshift/cluster-network-operator/pull/3245) was
+held past feature freeze ("feature branch cut is over" — tssurya) and closed
+by the author 2026-11-30: "Not doing it. Maybe in 5.2 but more probably in
+7.0." The automated cherry-pick route was also refused (OPNET-595 is an
+Epic, not a bug). This retroactively explains the December 1 setup failures
+below: they were never a dev-scripts flake.
+
+**5.2 — CI execution evidence (under the DevPreview gate, not TechPreview).**
+All four lanes install 5.2 nightlies with `FEATURE_SET=DevPreviewNoUpgrade`
+despite their `-techpreview` names. Individual runs, not a reliability
+estimate:
+
+| Lane / run | Job result | BGP suites |
+|---|---|---|
+| IPv4, [Dec 14](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-techpreview/2132294916296937472) (`5.2.0-0.nightly-2026-12-13-060223`) | SUCCESS — IPv4 lane green every day Dec 8–14 | All 8 gate-tagged BGP tests passed, no skips: [regular JUnit](https://storage.googleapis.com/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-techpreview/2132294916296937472/artifacts/e2e-metal-ipi-bgp-vip-techpreview/baremetalds-e2e-bgp-vip-verify/artifacts/openshift_bgp-vip/junit/junit_e2e__20261214-031357.xml), [disruptive JUnit](https://storage.googleapis.com/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-techpreview/2132294916296937472/artifacts/e2e-metal-ipi-bgp-vip-techpreview/baremetalds-e2e-bgp-vip-verify/artifacts/openshift_bgp-vip_disruptive/junit/junit_e2e__20261214-033039.xml); captured [featuregate.json](https://storage.googleapis.com/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-techpreview/2132294916296937472/artifacts/e2e-metal-ipi-bgp-vip-techpreview/gather-extra/artifacts/featuregate.json): `spec.featureSet: DevPreviewNoUpgrade`. Untagged monitor failures recorded in the same regular XML — see the note below |
+| Dual-stack, [Dec 14](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-dualstack-techpreview/2132309953312985088) | SUCCESS (also [Dec 13 15:00](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-dualstack-techpreview/2132128696331407360), Dec 10 both runs, Dec 9/7 15:00) | All 8 gate-tagged BGP tests passed, no skips: [regular JUnit](https://storage.googleapis.com/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-dualstack-techpreview/2132309953312985088/artifacts/e2e-metal-ipi-bgp-vip-dualstack-techpreview/baremetalds-e2e-bgp-vip-verify/artifacts/openshift_bgp-vip/junit/junit_e2e__20261214-041415.xml), [disruptive JUnit](https://storage.googleapis.com/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-dualstack-techpreview/2132309953312985088/artifacts/e2e-metal-ipi-bgp-vip-dualstack-techpreview/baremetalds-e2e-bgp-vip-verify/artifacts/openshift_bgp-vip_disruptive/junit/junit_e2e__20261214-043151.xml); captured [featuregate.json](https://storage.googleapis.com/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-dualstack-techpreview/2132309953312985088/artifacts/e2e-metal-ipi-bgp-vip-dualstack-techpreview/gather-extra/artifacts/featuregate.json): `spec.featureSet: DevPreviewNoUpgrade` with `BGPBasedVIPManagement` in the enabled list. Untagged monitor failures recorded in the same regular XML — see the note below |
+| Dual-stack, [Dec 13 03:00](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-dualstack-techpreview/2131947576654565376) | FAILURE (same Dec 8, 11, 12) | 5/6 regular — the serial ingress-VIP-movement test timed out proving per-family probe coverage at the hypervisor (same class as the Nov 23 note below); 2/2 disruptive passed; 2 cluster-stability tests failed |
+| OVN + MetalLB, [Dec 14](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-ovn-bgp-metallb-techpreview/2132294913771966464) | FAILURE (also Dec 9, 11) | 6/6 regular passed; the disruptive day-2 peer-timer change failed (`timed out after 5m0s waiting to see the new timers in FRRConfiguration/bgp-vip`); "Cluster should be stable after installation" failed |
+| OVN + EVPN, [Dec 10](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.2-e2e-metal-ipi-bgp-vip-ovn-bgp-evpn-techpreview/2130845194860367872) | FAILURE at `bgp-vip-ovn-bgp-evpn-verify` (Dec 8 was an infra failure) | finding C ([OCPBUGS-130338](https://redhat.atlassian.net/browse/OCPBUGS-130338)) — upstream draft [ovn-k#7099](https://github.com/ovn-kubernetes/ovn-kubernetes/pull/7099), parallel config-option draft [ovn-k#7129](https://github.com/ovn-kubernetes/ovn-kubernetes/pull/7129) |
+
+Both Dec 14 Prow jobs finished `SUCCESS`. In each run all eight
+`[OCPFeatureGate:BGPBasedVIPManagement]` tests passed with no skips. The
+regular-suite JUnit also records failures for two untagged cluster-stability
+checks, before tests and after installation, alongside non-failing entries
+for those same checks. The IPv4 failure detail reports that the affected
+operators recovered after about 9m40s; the dual-stack detail reports that
+kube-apiserver was still progressing at the end of the observed window. The
+disruptive-suite JUnit contains no cluster-stability failures.
+
+Housekeeping verified this pass: [dev-scripts#1989](https://github.com/openshift-metal3/dev-scripts/pull/1989)
+(accept `TechPreviewNoUpgrade`) **merged 2026-11-09** (`8566e6b`);
+OPNET-815 (EVPN CI lane story) closed Done 2026-12-04 while OCPBUGS-130338
+stays open; OPNET-820 still To Do; finding E was filed 2026-10-16 as
+[OCPBUGS-132025](https://redhat.atlassian.net/browse/OCPBUGS-132025)
+("EgressIP treats >/32 VIPs as secondary host networks", New, affects 5.1);
+[release#89451](https://github.com/openshift/release/pull/89451) and
+[#89028](https://github.com/openshift/release/pull/89028) states unchanged.
+Chai Bot (openshift helpdesk persona) cross-checked the facts on 2026-12-14.
+Its account of the gate, api#3165, the 5.1 failure chain and the 5.2 lane
+results matches the primary sources above. Two nuances it contributed:
+"expected soon" for Tech Preview is the owner's *hope* ("DPNU in 5.1;
+hopefully TPNU in 5.2"), not a committed date; and the release#89451
+presubmit-deferral comment and the #3245 close comment are separate
+statements by the author — do not conflate them. One Chai claim was
+**wrong against the primary source**: it said the robot-refusal story was
+incorrect, but the cherry-pick robot's "Ignoring requests to cherry-pick
+non-bug issues: OPNET-595" comment is in the #3245 thread — the robot
+refused the *automated* route; the author then drove the PR manually and
+closed it himself.
+
 ### December 1, 2026 — 5.1 nightlies
 
 The latest completed [IPv4 morning run](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-techpreview/2127583938875494400) and [dual-stack morning run](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-dualstack-techpreview/2127598965271564288) failed in `baremetalds-devscripts-setup`, before the BGP suites. The [EVPN run](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-ovn-bgp-evpn-techpreview/2127583936371494912) and [November 30 OVN + MetalLB run](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-ovn-bgp-metallb-techpreview/2127221334810300416) stopped at the same step. These are setup failures, not BGP test failures. The [December 1 afternoon dual-stack run](https://prow.ci.openshift.org/view/gs/test-platform-results-public/logs/periodic-ci-openshift-release-main-nightly-5.1-e2e-metal-ipi-bgp-vip-dualstack-techpreview/2127780260547137536) had no final result at the snapshot.
