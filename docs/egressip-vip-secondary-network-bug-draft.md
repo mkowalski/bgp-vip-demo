@@ -1,4 +1,10 @@
-# Jira draft — NOT FILED
+# Jira draft — FILED as [OCPBUGS-132025](https://redhat.atlassian.net/browse/OCPBUGS-132025)
+
+> **Update 2026-12-14:** this draft was filed 2026-10-16 by Mat as
+> [OCPBUGS-132025](https://redhat.atlassian.net/browse/OCPBUGS-132025)
+> ("EgressIP treats >/32 VIPs as secondary host networks") — status **New**,
+> affects 5.1. The text below is the original draft, kept as written; the
+> finding-ledger "not filed" notes in RUN-LEDGER predate the filing.
 
 **Project**: OCPBUGS  
 **Component**: Networking / ovn-kubernetes  

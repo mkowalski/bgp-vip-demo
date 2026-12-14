@@ -5,18 +5,49 @@ Working demo and upstreaming workspace of
 (OPNET-595/OPNET-773): BGP-based VIP management for on-premise OpenShift —
 kube-vip (routing-table mode) + frr-k8s static pods replacing keepalived.
 
-## Status — December 1, 2026
+## Status — December 14, 2026
 
 The [enhancement](https://github.com/openshift/enhancements/pull/1982), CR-based
 installer and operator consumers, and both [origin test suites](https://github.com/openshift/origin/pull/31893)
 have merged. **Tech Preview promotion has not:** [api#3165](https://github.com/openshift/api/pull/3165)
-is open, and the IPv4 and dual-stack workflows still use `DevPreviewNoUpgrade`.
+is open (head `7f1c9fa83`, lgtm, `ci/pipeline-gate` green, but the required
+`verify-crd-schema` and `verify-crdify` commit statuses are red and no approving
+review has landed), so `BGPBasedVIPManagement` remains `DevPreviewNoUpgrade`
+on every branch — release-5.1 and release-5.2 included. The feature record
+([OCPSTRAT-1840](https://redhat.atlassian.net/browse/OCPSTRAT-1840), Dec 4)
+states the intent as "DPNU in 5.1; hopefully TPNU in 5.2"; there is no
+committed date.
+
+Release status, with CI execution evidence kept separate from the gate:
+
+- **5.1 — DevPreview gate shipped, feature currently broken.** 5.1 nightly
+  payloads carry the frr-k8s metrics exporter from
+  [openshift/frr#149](https://github.com/openshift/frr/pull/149)
+  (`net.JoinHostPort` listen-address parsing), but release-5.1 CNO still
+  renders `--metrics-bind-address=[::]`: every `frr-k8s-master-monitor` pod
+  crash-loops (`listen tcp: address [[::]]:9141: missing port in address`),
+  CNO goes `Degraded: RolloutHung` and installs fail at cluster creation. The
+  fix ([CNO #3241](https://github.com/openshift/cluster-network-operator/pull/3241))
+  merged on `main` and reached release-5.2 via the branch cut; its 5.1
+  backport ([#3245](https://github.com/openshift/cluster-network-operator/pull/3245))
+  was held past feature freeze and closed "Not doing it. Maybe in 5.2 but
+  more probably in 7.0" — **no fix is planned for 5.1**. Every 5.1 nightly
+  BGP run since November 27 has failed in setup, before the BGP tests
+  ([run ledger](docs/RUN-LEDGER.md#december-14-2026--status-reconciliation)).
+- **5.2 — DevPreview gate, feature works in CI.** The same four lanes run
+  against 5.2 nightlies: the IPv4 lane was green every day December 8–14
+  (December 14: all six regular plus both disruptive `openshift/bgp-vip`
+  tests passed, no skips) and the latest dual-stack run passed 8/8 the same
+  morning. Passing CI is execution evidence, not feature-gate promotion —
+  per-lane results and links in the
+  [run ledger](docs/RUN-LEDGER.md#december-14-2026--status-reconciliation).
 
 The November 27 dual-stack Dev Preview rehearsal passed **all eight BGP tests**
 without skips, but failed parallel conformance. Its proposed CNO presubmit
 ([release#89451](https://github.com/openshift/release/pull/89451)) **closed unmerged**;
 it is not an installed CNO job. The December 1 morning IPv4 and dual-stack
-5.1 nightlies failed during setup, before the BGP tests. See the
+5.1 nightlies failed during setup, before the BGP tests — root cause now
+confirmed as the missing CNO metrics fix above. See the
 [run ledger](docs/RUN-LEDGER.md#december-1-2026--51-nightlies) and
 [current tracker](docs/NEXT-STEPS.md) for the distinction between those runs,
 local installer checks and the unverified authenticated Tech Preview installs.
@@ -40,7 +71,7 @@ script.
 | November fixes | [MCO #6750](https://github.com/openshift/machine-config-operator/pull/6750) keeps resolved passwords out of ControllerConfig. [MCO #6763](https://github.com/openshift/machine-config-operator/pull/6763) withdraws ingress on readiness; [origin #31915](https://github.com/openshift/origin/pull/31915) verifies actual traffic exposure before moving a router. |
 | CI | [Release #88704](https://github.com/openshift/release/pull/88704) wired both suites into the BGP verify step; [#88780](https://github.com/openshift/release/pull/88780) added the dual-stack lane and [#89019](https://github.com/openshift/release/pull/89019) renamed the jobs. |
 | Peer authentication | [FRR #149](https://github.com/openshift/frr/pull/149) picked up the mixed-password webhook fix. [CNO #3239](https://github.com/openshift/cluster-network-operator/pull/3239) switched the generated neighbors to Secret references. |
-| Installer and metrics | [Installer #11139](https://github.com/openshift/installer/pull/11139) caps hosts specifying `bgpPeers` at 16. [CNO #3241](https://github.com/openshift/cluster-network-operator/pull/3241) fixed the master metrics listener on `main`; its [5.1 backport](https://github.com/openshift/cluster-network-operator/pull/3245) closed unmerged. |
+| Installer and metrics | [Installer #11139](https://github.com/openshift/installer/pull/11139) caps hosts specifying `bgpPeers` at 16. [CNO #3241](https://github.com/openshift/cluster-network-operator/pull/3241) fixed the master metrics listener on `main` and reached release-5.2 via the branch cut; its [5.1 backport](https://github.com/openshift/cluster-network-operator/pull/3245) closed unmerged ("not doing it"), leaving 5.1 installs broken. |
 
 [Current tracker](docs/NEXT-STEPS.md) · [Historical PR and Jira mapping](docs/PRODUCTIZATION-HISTORY.md)
 
@@ -128,19 +159,20 @@ the knob applied, demo config `config_root.sh`; ToR via `ENABLE_BGP_TOR`).
 ## CI
 
 [Installer main](https://github.com/openshift/release/blob/main/ci-operator/config/openshift/installer/openshift-installer-main.yaml)
-has five optional BGP targets; [nightly 5.1](https://github.com/openshift/release/blob/main/ci-operator/config/openshift/release/openshift-release-main__nightly-5.1.yaml)
-has four periodics. The table gives the full target suffix after
+has five optional BGP targets; the [nightly 5.1](https://github.com/openshift/release/blob/main/ci-operator/config/openshift/release/openshift-release-main__nightly-5.1.yaml)
+and [nightly 5.2](https://github.com/openshift/release/blob/main/ci-operator/config/openshift/release/openshift-release-main__nightly-5.2.yaml)
+variants each carry four periodics. The table gives the full target suffix after
 `e2e-metal-ipi-bgp-vip`. For example, the installer IPv4 command is
 `/test e2e-metal-ipi-bgp-vip-techpreview`.
 
-| Target suffix | Installer main | Nightly 5.1 (UTC) |
-|---|---|---|
-| `-techpreview` | IPv4 | Daily 02:00 |
-| `-dualstack-techpreview` | — | Daily 03:00 and 15:00 |
-| `-ovn-bgp-techpreview` | OVN route advertisements | — |
-| `-metallb-techpreview` | MetalLB | — |
-| `-ovn-bgp-metallb-techpreview` | OVN + MetalLB | Mon/Wed/Fri 02:00 |
-| `-ovn-bgp-evpn-techpreview` | OVN + EVPN | Tue/Thu 02:00 |
+| Target suffix | Installer main | Nightly 5.1 (UTC) | Nightly 5.2 (UTC) |
+|---|---|---|---|
+| `-techpreview` | IPv4 | Daily 02:00 | Daily 02:00 |
+| `-dualstack-techpreview` | — | Daily 03:00 and 15:00 | Daily 03:00 and 15:00 |
+| `-ovn-bgp-techpreview` | OVN route advertisements | — | — |
+| `-metallb-techpreview` | MetalLB | — | — |
+| `-ovn-bgp-metallb-techpreview` | OVN + MetalLB | Mon/Wed/Fri 02:00 | Mon/Wed/Fri 02:00 |
+| `-ovn-bgp-evpn-techpreview` | OVN + EVPN | Tue/Thu 02:00 | Tue/Thu 02:00 |
 
 The [BGP verify step](https://github.com/openshift/release/tree/main/ci-operator/step-registry/baremetalds/e2e/bgp-vip/verify)
 runs the shell checks and the payload's `openshift/bgp-vip` (six tests) and
@@ -148,6 +180,16 @@ runs the shell checks and the payload's `openshift/bgp-vip` (six tests) and
 the merged wrapper can skip missing suites in older payloads.
 [Release #89028](https://github.com/openshift/release/pull/89028) proposes
 propagating the native unknown-suite error and is **not merged**.
+
+Despite the `-techpreview` names, every lane still selects
+`DevPreviewNoUpgrade` (`FEATURE_SET` in the dev-scripts step). Current
+results differ sharply by release: **5.1 nightlies fail in setup on every
+run since November 27** (missing CNO metrics fix; the BGP suites never
+execute), while **5.2 runs the suites green** — the week of December 8–14
+the IPv4 lane passed daily and the latest dual-stack runs passed 8/8
+([run ledger](docs/RUN-LEDGER.md#december-14-2026--status-reconciliation)).
+That is execution evidence for 5.2 under its DevPreview gate, not
+feature-gate promotion.
 
 <img src="drawings/bgp-vip-evpn-lane-flow.svg" alt="EVPN lane step flow: reused vs new steps" style="width: 95%; max-width: 1000px;">
 
